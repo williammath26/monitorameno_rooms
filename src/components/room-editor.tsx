@@ -1,0 +1,12 @@
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { useClinic } from '@/components/clinic-provider';
+import { doctors, statuses, type Room, type RoomStatus } from '@/lib/clinic-data';
+export function RoomEditor({ room, onClose }: { room: Room; onClose: () => void }) {
+  const { updateRoom, rooms } = useClinic(); const [status, setStatus] = useState<RoomStatus>(room.status); const [doctorId, setDoctorId] = useState(room.doctorId ?? 'none');
+  const availableDoctors = doctors.filter(d => d.id === room.doctorId || !rooms.some(r => r.id !== room.id && r.doctorId === d.id));
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-md"><DialogHeader><DialogTitle>Gerenciar {room.name}</DialogTitle><DialogDescription>{room.specialty} · {room.floor}</DialogDescription></DialogHeader><form className="form-stack" onSubmit={e => { e.preventDefault(); updateRoom(room.id, status, doctorId === 'none' ? null : doctorId); toast.success(`${room.name} atualizada na demonstração`); onClose(); }}><label>Status<Select value={status} onValueChange={value => setStatus(value as RoomStatus)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{Object.entries(statuses).map(([value, s]) => <SelectItem key={value} value={value}>{s.label}</SelectItem>)}</SelectContent></Select></label>{status === 'occupied' && <label>Médico responsável<Select value={doctorId} onValueChange={setDoctorId}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="none">Sem médico alocado</SelectItem>{availableDoctors.map(d => <SelectItem value={d.id} key={d.id}>{d.name}</SelectItem>)}</SelectContent></Select></label>}<p className="text-xs text-muted-foreground">Alterações apenas nesta demonstração, sem gravação no banco.</p><div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Cancelar</Button><Button type="submit">Salvar alterações</Button></div></form></DialogContent></Dialog>;
+}
