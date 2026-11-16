@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep demonstration data in a shared React provider, separate from real authentication and persistence, so disconnected previews never imply access to the clinical database.
+- Store authorization roles in a separate role table when the existing database is connected; profile-edit permissions must not allow privilege escalation.
+- Use top-level Portuguese content routes and the root clinic shell for the disconnected preview; migrate private screens into the managed authenticated layout when real authentication is enabled.
