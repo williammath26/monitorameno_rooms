@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Button } from '@/components/ui/button';
-import { useClinic } from '@/components/clinic-provider';
-import { doctors, statuses, type Room, type RoomStatus } from '@/lib/clinic-data';
-export function RoomEditor({ room, onClose }: { room: Room; onClose: () => void }) {
-  const { updateRoom, rooms } = useClinic(); const [status, setStatus] = useState<RoomStatus>(room.status); const [doctorId, setDoctorId] = useState(room.doctorId ?? 'none');
-  const availableDoctors = doctors.filter(d => d.id === room.doctorId || !rooms.some(r => r.id !== room.id && r.doctorId === d.id));
-  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-md"><DialogHeader><DialogTitle>Gerenciar {room.name}</DialogTitle><DialogDescription>{room.specialty} · {room.floor}</DialogDescription></DialogHeader><form className="form-stack" onSubmit={e => { e.preventDefault(); updateRoom(room.id, status, doctorId === 'none' ? null : doctorId); toast.success(`${room.name} atualizada na demonstração`); onClose(); }}><label>Status<Select value={status} onValueChange={value => setStatus(value as RoomStatus)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{Object.entries(statuses).map(([value, s]) => <SelectItem key={value} value={value}>{s.label}</SelectItem>)}</SelectContent></Select></label>{status === 'occupied' && <label>Médico responsável<Select value={doctorId} onValueChange={setDoctorId}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="none">Sem médico alocado</SelectItem>{availableDoctors.map(d => <SelectItem value={d.id} key={d.id}>{d.name}</SelectItem>)}</SelectContent></Select></label>}<p className="text-xs text-muted-foreground">Alterações apenas nesta demonstração, sem gravação no banco.</p><div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Cancelar</Button><Button type="submit">Salvar alterações</Button></div></form></DialogContent></Dialog>;
+import type { Tables } from '@/integrations/supabase/types';
+import { supabase } from '@/integrations/supabase/client';
+import { useClinic } from '@/components/clinic-store';
+import { Editor, Field, Choice } from '@/components/clinic-forms';
+import { statuses, assignedDoctor } from '@/lib/clinic-rules';
+export function RoomEditor({ room, onClose }: { room?: Tables<'rooms'>; onClose: () => void }) {
+ const { data, save } = useClinic(); const [name,setName]=useState(room?.name ?? ''); const [specialty,setSpecialty]=useState(room?.specialty ?? ''); const [floor,setFloor]=useState(room?.floor ?? ''); const [status,setStatus]=useState(room?.status ?? 'available'); const [doctor,setDoctor]=useState(room?.current_doctor_id ?? 'none');
+ return <Editor title={room ? `Editar ${room.name}` : 'Nova sala'} onClose={onClose} onSave={() => { const value={name:name.trim(),specialty,floor,status,current_doctor_id:assignedDoctor(status,doctor==='none'?null:doctor)}; return save(() => room ? supabase.from('rooms').update(value).eq('id',room.id) : supabase.from('rooms').insert(value)); }}><Field label="Nome da sala" value={name} onChange={setName} required/><Field label="Especialidade" value={specialty} onChange={setSpecialty}/><Field label="Andar" value={floor} onChange={setFloor}/><Choice label="Status" value={status} onChange={setStatus} options={Object.entries(statuses).map(([value,s])=>({value,label:s.label}))}/>{status==='occupied' && <Choice label="Médico responsável" value={doctor} onChange={setDoctor} options={[{value:'none',label:'Sem médico alocado'},...data.doctors.filter(d=>d.id===room?.current_doctor_id || (d.status==='active' && !data.rooms.some(r=>r.current_doctor_id===d.id))).map(d=>({value:d.id,label:d.name}))]}/>}</Editor>;
 }

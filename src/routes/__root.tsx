@@ -12,8 +12,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { ClinicProvider } from '@/components/clinic-provider';
-import { ClinicShell } from '@/components/clinic-shell';
+import { supabase } from '@/integrations/supabase/client';
+
 import { Toaster } from '@/components/ui/sonner';
 
 function NotFoundComponent() {
@@ -123,11 +123,13 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  useEffect(() => { const { data } = supabase.auth.onAuthStateChange(event => { if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return; void router.invalidate(); if (event !== "SIGNED_OUT") void queryClient.invalidateQueries(); else queryClient.removeQueries({ queryKey: ["clinic"] }); }); return () => data.subscription.unsubscribe(); }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <ClinicProvider><ClinicShell><Outlet /></ClinicShell></ClinicProvider>
+      <Outlet />
       <Toaster />
     </QueryClientProvider>
   );

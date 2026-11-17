@@ -10,15 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ChamadosRouteImport } from './routes/chamados'
-import { Route as MedicosRouteImport } from './routes/medicos'
-import { Route as MensagensRouteImport } from './routes/mensagens'
-import { Route as UsuariosRouteImport } from './routes/usuarios'
+import { Route as AuthenticatedChamadosRouteImport } from './routes/_authenticated/chamados'
+import { Route as AuthenticatedMedicosRouteImport } from './routes/_authenticated/medicos'
+import { Route as AuthenticatedMensagensRouteImport } from './routes/_authenticated/mensagens'
+import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
+import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -26,75 +32,96 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ChamadosRoute = ChamadosRouteImport.update({
+const AuthenticatedChamadosRoute = AuthenticatedChamadosRouteImport.update({
   id: '/chamados',
   path: '/chamados',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const MedicosRoute = MedicosRouteImport.update({
+const AuthenticatedMedicosRoute = AuthenticatedMedicosRouteImport.update({
   id: '/medicos',
   path: '/medicos',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const MensagensRoute = MensagensRouteImport.update({
+const AuthenticatedMensagensRoute = AuthenticatedMensagensRouteImport.update({
   id: '/mensagens',
   path: '/mensagens',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const UsuariosRoute = UsuariosRouteImport.update({
+const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedUsuariosRoute = AuthenticatedUsuariosRouteImport.update({
   id: '/usuarios',
   path: '/usuarios',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/chamados': typeof ChamadosRoute
-  '/medicos': typeof MedicosRoute
-  '/mensagens': typeof MensagensRoute
-  '/usuarios': typeof UsuariosRoute
+  '/chamados': typeof AuthenticatedChamadosRoute
+  '/medicos': typeof AuthenticatedMedicosRoute
+  '/mensagens': typeof AuthenticatedMensagensRoute
+  '/painel': typeof AuthenticatedPainelRoute
+  '/usuarios': typeof AuthenticatedUsuariosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/chamados': typeof ChamadosRoute
-  '/medicos': typeof MedicosRoute
-  '/mensagens': typeof MensagensRoute
-  '/usuarios': typeof UsuariosRoute
+  '/chamados': typeof AuthenticatedChamadosRoute
+  '/medicos': typeof AuthenticatedMedicosRoute
+  '/mensagens': typeof AuthenticatedMensagensRoute
+  '/painel': typeof AuthenticatedPainelRoute
+  '/usuarios': typeof AuthenticatedUsuariosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/chamados': typeof ChamadosRoute
-  '/medicos': typeof MedicosRoute
-  '/mensagens': typeof MensagensRoute
-  '/usuarios': typeof UsuariosRoute
+  '/_authenticated/chamados': typeof AuthenticatedChamadosRoute
+  '/_authenticated/medicos': typeof AuthenticatedMedicosRoute
+  '/_authenticated/mensagens': typeof AuthenticatedMensagensRoute
+  '/_authenticated/painel': typeof AuthenticatedPainelRoute
+  '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/chamados' | '/medicos' | '/mensagens' | '/usuarios'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/chamados' | '/medicos' | '/mensagens' | '/usuarios'
-  id:
-    | '__root__'
     | '/'
     | '/auth'
     | '/chamados'
     | '/medicos'
     | '/mensagens'
+    | '/painel'
     | '/usuarios'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/auth'
+    | '/chamados'
+    | '/medicos'
+    | '/mensagens'
+    | '/painel'
+    | '/usuarios'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/chamados'
+    | '/_authenticated/medicos'
+    | '/_authenticated/mensagens'
+    | '/_authenticated/painel'
+    | '/_authenticated/usuarios'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
-  ChamadosRoute: typeof ChamadosRoute
-  MedicosRoute: typeof MedicosRoute
-  MensagensRoute: typeof MensagensRoute
-  UsuariosRoute: typeof UsuariosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -106,6 +133,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -113,44 +147,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/chamados': {
-      id: '/chamados'
+    '/_authenticated/chamados': {
+      id: '/_authenticated/chamados'
       path: '/chamados'
       fullPath: '/chamados'
-      preLoaderRoute: typeof ChamadosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedChamadosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/medicos': {
-      id: '/medicos'
+    '/_authenticated/medicos': {
+      id: '/_authenticated/medicos'
       path: '/medicos'
       fullPath: '/medicos'
-      preLoaderRoute: typeof MedicosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedMedicosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/mensagens': {
-      id: '/mensagens'
+    '/_authenticated/mensagens': {
+      id: '/_authenticated/mensagens'
       path: '/mensagens'
       fullPath: '/mensagens'
-      preLoaderRoute: typeof MensagensRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedMensagensRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/usuarios': {
-      id: '/usuarios'
+    '/_authenticated/painel': {
+      id: '/_authenticated/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof AuthenticatedPainelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/usuarios': {
+      id: '/_authenticated/usuarios'
       path: '/usuarios'
       fullPath: '/usuarios'
-      preLoaderRoute: typeof UsuariosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedUsuariosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedChamadosRoute: typeof AuthenticatedChamadosRoute
+  AuthenticatedMedicosRoute: typeof AuthenticatedMedicosRoute
+  AuthenticatedMensagensRoute: typeof AuthenticatedMensagensRoute
+  AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
+  AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedChamadosRoute: AuthenticatedChamadosRoute,
+  AuthenticatedMedicosRoute: AuthenticatedMedicosRoute,
+  AuthenticatedMensagensRoute: AuthenticatedMensagensRoute,
+  AuthenticatedPainelRoute: AuthenticatedPainelRoute,
+  AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
-  ChamadosRoute: ChamadosRoute,
-  MedicosRoute: MedicosRoute,
-  MensagensRoute: MensagensRoute,
-  UsuariosRoute: UsuariosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

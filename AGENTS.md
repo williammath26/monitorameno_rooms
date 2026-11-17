@@ -29,6 +29,9 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Keep demonstration data in a shared React provider, separate from real authentication and persistence, so disconnected previews never imply access to the clinical database.
-- Store authorization roles in a separate role table when the existing database is connected; profile-edit permissions must not allow privilege escalation.
-- Use top-level Portuguese content routes and the root clinic shell for the disconnected preview; migrate private screens into the managed authenticated layout when real authentication is enabled.
+- Real clinic data is loaded through authenticated route loaders and a query-backed store; never seed on page load or maintain a parallel mock store.
+- All private Portuguese screens live under the managed client-only authenticated layout so local sessions survive reloads.
+- Roles and administrator grants live only in user_roles and are checked server-side before Auth admin operations; profile fields cannot grant privileges.
+- Chat attachments use private storage object paths and short-lived signed download URLs because public buckets are blocked by workspace policy.
+- Ticket pending state uses is_pending alongside open/resolved status; the transition RPC writes history atomically.
+- Auth identity changes invalidate router state once in the root; the custom client bearer middleware attaches sessions to protected server functions.
