@@ -10,7 +10,7 @@ export const manageUser = createServerFn({ method: 'POST' }).middleware([require
   if (data.action === 'delete') { if (!data.id) throw new Error('Usuário obrigatório'); const result = await supabaseAdmin.auth.admin.deleteUser(data.id); if (result.error) throw result.error; return { ok: true }; }
   if (!data.name || !data.email || !data.role) throw new Error('Preencha nome, e-mail e cargo.');
   if (!data.id && !data.password) throw new Error('Informe uma senha inicial de pelo menos 8 caracteres.');
-  const result = data.id ? await supabaseAdmin.auth.admin.updateUserById(data.id, { email: data.email, ...(data.password ? { password: data.password } : {}), user_metadata: { name: data.name } }) : await supabaseAdmin.auth.admin.createUser({ email: data.email, password: data.password, email_confirm: true, user_metadata: { name: data.name } });
+  const result = data.id ? await supabaseAdmin.auth.admin.updateUserById(data.id, { email: data.email, ...(data.password ? { password: data.password } : {}), user_metadata: { name: data.name } }) : await supabaseAdmin.auth.admin.createUser({ email: data.email, ...(data.password ? { password: data.password } : {}), email_confirm: true, user_metadata: { name: data.name } });
   if (result.error || !result.data.user) throw result.error ?? new Error('Não foi possível salvar o usuário.');
   const id = result.data.user.id;
   const profile = await supabaseAdmin.from('profiles').upsert({ id, name: data.name, email: data.email });
