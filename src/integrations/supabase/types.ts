@@ -273,6 +273,7 @@ export type Database = {
         Args: { _action: string; _id: string }
         Returns: undefined
       }
+      update_clinic_profile: { Args: { _name: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

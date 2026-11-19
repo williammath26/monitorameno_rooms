@@ -1,6 +1,6 @@
 import { Link, useLocation } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
-import { LayoutGrid, Stethoscope, UsersRound, MessagesSquare, Ticket, ArrowUpRight, Menu, X, ChevronDown, Hospital, LogIn, FlaskConical } from 'lucide-react';
+import { LayoutGrid, Stethoscope, UsersRound, MessagesSquare, Ticket, Menu, X, ChevronDown, Hospital, LogIn, UserRound } from 'lucide-react';
 import { useClinic } from '@/components/clinic-store';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ const navigation = [
   { to: '/mensagens', label: 'Mensagens', icon: MessagesSquare },
   { to: '/chamados', label: 'Chamados', icon: Ticket },
   { to: '/usuarios', label: 'Usuários', icon: UsersRound },
+  { to: '/perfil', label: 'Meu perfil', icon: UserRound },
 ] as const;
 export function Brand() { return <div className="brand"><span className="brand-mark"><Hospital size={24}/></span><div>conecta<span className="brand-salas">salas</span></div></div>; }
 export function ClinicShell({ children }: { children: ReactNode }) {

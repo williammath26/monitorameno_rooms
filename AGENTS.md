@@ -35,3 +35,4 @@ use the editor.
 - Chat attachments use private storage object paths and short-lived signed download URLs because public buckets are blocked by workspace policy.
 - Ticket pending state uses is_pending alongside open/resolved status; the transition RPC writes history atomically.
 - Auth identity changes invalidate router state once in the root; the custom client bearer middleware attaches sessions to protected server functions.
+- Own-profile name changes use a validated authenticated server function and an owner-scoped RPC; password changes use Auth, while email, roles, and admin grants remain administrator-managed.
