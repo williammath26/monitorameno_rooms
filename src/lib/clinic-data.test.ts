@@ -8,5 +8,5 @@ describe('Clinic business rules',()=>{
  it('resolved tickets cannot display pending',()=>expect(ticketLabel({status:'resolved',is_pending:true})).toBe('Resolvidos'));
  it('ordinary open tickets display as open',()=>expect(ticketLabel({status:'open',is_pending:false})).toBe('Abertos'));
  it('only admin true permits managing users',()=>{expect(canManageUsers({is_admin:false})).toBe(false);expect(canManageUsers({is_admin:true})).toBe(true);expect(canManageUsers(null)).toBe(false);});
- it('supports the five employee roles',()=>expect(Object.keys(roles)).toEqual(['superuser','administrativo','medico','enfermeiro','ti']));
+ it('supports the employee roles and the room account',()=>expect(Object.keys(roles)).toEqual(['superuser','administrativo','medico','enfermeiro','auxiliar','ti','sala']));
 });

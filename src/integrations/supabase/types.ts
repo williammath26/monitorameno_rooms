@@ -167,6 +167,7 @@ export type Database = {
       }
       ticket_events: {
         Row: {
+          author_label: string | null
           author_id: string
           content: string
           created_at: string
@@ -174,6 +175,7 @@ export type Database = {
           ticket_id: string
         }
         Insert: {
+          author_label?: string | null
           author_id?: string
           content: string
           created_at?: string
@@ -181,6 +183,7 @@ export type Database = {
           ticket_id: string
         }
         Update: {
+          author_label?: string | null
           author_id?: string
           content?: string
           created_at?: string
@@ -199,6 +202,7 @@ export type Database = {
       }
       tickets: {
         Row: {
+          author_label: string | null
           category: string
           created_at: string
           created_by: string | null
@@ -211,6 +215,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          author_label?: string | null
           category?: string
           created_at?: string
           created_by?: string | null
@@ -223,6 +228,7 @@ export type Database = {
           title: string
         }
         Update: {
+          author_label?: string | null
           category?: string
           created_at?: string
           created_by?: string | null
@@ -246,16 +252,19 @@ export type Database = {
       }
       user_roles: {
         Row: {
+          room_id: string | null
           is_admin: boolean
           role: string
           user_id: string
         }
         Insert: {
+          room_id?: string | null
           is_admin?: boolean
           role?: string
           user_id: string
         }
         Update: {
+          room_id?: string | null
           is_admin?: boolean
           role?: string
           user_id?: string

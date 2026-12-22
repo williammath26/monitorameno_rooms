@@ -1,4 +1,4 @@
-export const roles = { superuser: 'Superuser', administrativo: 'Administrativo', medico: 'Médico', enfermeiro: 'Enfermeiro', ti: 'TI' };
+export const roles = { superuser: 'Superuser', administrativo: 'Administrativo', medico: 'Médico', enfermeiro: 'Enfermeiro', auxiliar: 'Auxiliar', ti: 'TI', sala: 'Sala (computador/tablet)' };
 export type Role = keyof typeof roles;
 export const statuses = { available: { label: 'Disponível', className: 'status-available' }, occupied: { label: 'Ocupada', className: 'status-occupied' }, maintenance: { label: 'Manutenção', className: 'status-maintenance' } };
 export type RoomStatus = keyof typeof statuses;
